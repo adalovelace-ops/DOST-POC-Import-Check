@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ImportCheck – Import Documentation Validator (POC)</title>
+<meta name="claude:search" content="A web app prototype for MSMEs that checks import paperwork such as commercial invoices, packing lists, bills of lading and permits before they go to a customs broker. It has a dashboard, a guided upload and extraction flow, a configurable checklist, validation reports and a transaction history. Similar to a customs document pre-check or trade compliance tool.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f3f5f8;--card:#fff;--tx:#162032;--mu:#667085;--bd:#e3e7ee;--ac:#0b6e8a;--ac2:#e3f3f8;--acx:#fff;--hi:#b42318;--hib:#fdeceb;--me:#9a5b00;--meb:#fff4df;--lo:#475467;--lob:#eef0f4;--ok:#087443;--okb:#e5f6ec;--sb:#10263a;--sbt:#b9c7d6}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e131a;--card:#171e28;--tx:#e8ecf2;--mu:#98a2b3;--bd:#2a3340;--ac:#4cb8d9;--ac2:#17303a;--acx:#08222c;--hi:#ff8a80;--hib:#3a1d1b;--me:#f5b95a;--meb:#38290f;--lo:#c0c7d2;--lob:#262e3a;--ok:#5fd39a;--okb:#14301f;--sb:#0a1018;--sbt:#93a1b3}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14.5px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.app{display:flex;min-height:100vh}
+aside{width:224px;background:var(--sb);color:var(--sbt);padding:18px 12px;position:sticky;top:0;height:100vh;flex-shrink:0;display:flex;flex-direction:column}
+.brand{color:#fff;font-weight:700;font-size:17px;padding:4px 10px 18px;display:flex;gap:8px;align-items:center}
+.brand i{background:var(--ac);color:var(--acx);border-radius:8px;width:28px;height:28px;display:grid;place-items:center;font-style:normal}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav a{padding:9px 12px;border-radius:8px;cursor:pointer;display:flex;gap:10px;color:var(--sbt)}
+.nav a.on{background:rgba(255,255,255,.1);color:#fff}.nav a:hover{background:rgba(255,255,255,.06)}
+.side-note{margin-top:auto;font-size:11.5px;padding:10px;border:1px solid rgba(255,255,255,.15);border-radius:8px}
+main{flex:1;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:center;padding:14px 24px;background:var(--card);border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:5}
+.top h1{font-size:18px;margin:0}.user{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mu)}
+.av{width:30px;height:30px;border-radius:50%;background:var(--ac);color:var(--acx);display:grid;place-items:center;font-weight:700}
+#view{padding:20px 24px;max-width:1100px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin-bottom:14px}
+h2{font-size:15px;margin:0 0 10px}.sub{color:var(--mu);font-size:13px}
+.b{border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:7px 13px;border-radius:8px;cursor:pointer;font:inherit}
+.b.p{background:var(--ac);color:var(--acx);border-color:var(--ac);font-weight:600}.b:disabled{opacity:.5}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.sp{justify-content:space-between}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px}
+.kpi{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px}.kpi b{display:block;font-size:26px;line-height:1.2}.kpi span{color:var(--mu);font-size:12.5px}
+.badge{display:inline-block;font-size:12px;padding:2px 9px;border-radius:99px;background:var(--lob);color:var(--lo);white-space:nowrap}
+.badge.high{background:var(--hib);color:var(--hi)}.badge.med{background:var(--meb);color:var(--me)}.badge.ok{background:var(--okb);color:var(--ok)}
+.steps{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+.st{flex:1;min-width:120px;padding:9px 12px;border-radius:10px;background:var(--card);border:1px solid var(--bd);color:var(--mu);font-size:13px}
+.st.on{border-color:var(--ac);color:var(--ac);background:var(--ac2);font-weight:600}.st.done{color:var(--ok)}
+.dz{border:2px dashed var(--bd);border-radius:12px;padding:26px;text-align:center;color:var(--mu);cursor:pointer}.dz.ov{border-color:var(--ac);background:var(--ac2)}
+textarea,input[type=text]{width:100%;border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:8px;padding:8px 10px;font:inherit}
+textarea{font:12.5px/1.4 ui-monospace,Menlo,Consolas,monospace;min-height:140px;resize:vertical}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid var(--bd);padding:8px;text-align:left;vertical-align:top}th{color:var(--mu);font-weight:600;font-size:12px}
+tr[data-a]{cursor:pointer}tr[data-a]:hover{background:var(--bg)}.sc{overflow-x:auto}
+.f{border-left:4px solid var(--bd);padding:9px 12px;margin:8px 0;background:var(--bg);border-radius:0 8px 8px 0}.f.high{border-color:var(--hi)}.f.med{border-color:var(--me)}.f small{color:var(--mu);display:block;margin-top:2px}
+.chip{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:99px;padding:3px 12px;cursor:pointer;font-size:12.5px}.chip.on{background:var(--ac);color:var(--acx);border-color:var(--ac)}
+.fl{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px}.fl div{background:var(--bg);border-radius:8px;padding:6px 10px;font-size:13px}.fl small{display:block;color:var(--mu);font-size:11.5px}.fl .x{border:1px solid var(--hi);background:var(--hib)}
+.bar{height:8px;border-radius:4px;background:var(--lob);margin-top:4px}.bar i{display:block;height:100%;border-radius:4px;background:var(--ac)}
+.dis{font-size:12px;color:var(--mu);border:1px dashed var(--bd);border-radius:8px;padding:10px;margin-top:6px}
+label.ck{display:inline-flex;gap:6px;align-items:center;margin:3px 12px 3px 0}
+details summary{cursor:pointer;color:var(--ac);font-size:13px;margin-top:6px}
+.empty{text-align:center;padding:30px;color:var(--mu)}
+@media(max-width:760px){.app{display:block;padding-bottom:64px}aside{position:fixed;top:auto;bottom:0;left:0;right:0;width:auto;height:auto;flex-direction:row;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));z-index:20}.brand,.side-note{display:none}.nav{flex-direction:row;flex:1;justify-content:space-around}.nav a{flex-direction:column;align-items:center;gap:0;font-size:11px;padding:4px 8px}.top{padding:12px 16px}#view{padding:16px}.user span{display:none}}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+</head>
+<body>
+<div class="app">
+<aside><div class="brand"><i>✓</i>ImportCheck</div><nav class="nav" id="nav"></nav><div class="side-note">Preliminary documentation check only. Not an approval, permit, duty computation or broker replacement.</div></aside>
+<main><div class="top"><h1 id="pt"></h1><div class="user"><span>Bacolod Fresh Trading Inc.</span><div class="av">B</div></div></div><div id="view"></div></main>
+</div>
+<script>
+const TYPES={invoice:{n:'Commercial Invoice',k:['commercial invoice','invoice no','unit price','total amount']},packing:{n:'Packing List',k:['packing list','cartons','net weight','packages']},bl:{n:'Bill of Lading',k:['bill of lading','b/l no','vessel','port of loading','notify party']},permit:{n:'Import Permit',k:['import permit','permit no','valid until','issuing agency']}};
+const FN={ref:'Reference no.',date:'Date',shipper:'Shipper',consignee:'Consignee',desc:'Goods description',qty:'Quantity',price:'Unit price',total:'Total value',currency:'Currency',weight:'Gross weight',hs:'HS code',port:'Port of discharge',valid:'Valid until',subtotal:'Subtotal',inco:'Incoterm',freight:'Freight',insurance:'Insurance'};
+const F={ref:['invoice no','invoice number','packing list no','packing list number','b/l no','b/l number','bill of lading number','permit no','permit number','reference no'],date:['invoice date','packing list date','b/l date','bill of lading date','issue date','date of issue','date'],shipper:['shipper','seller','exporter'],consignee:['consignee','buyer','importer'],desc:['goods description','description of goods','commodity','description'],qty:['quantity','total quantity','total packages','total cartons'],price:['unit price'],total:['total amount','total value','invoice value','invoice total'],subtotal:['subtotal'],inco:['incoterms','incoterm'],freight:['freight'],insurance:['insurance'],currency:['currency'],weight:['gross weight','total gross weight'],hs:['hs code'],port:['port of discharge','port of destination'],valid:['valid until','expiry date']};
+const DEF={docs:{invoice:1,packing:1,bl:1,permit:1},fields:{invoice:['ref','date','shipper','consignee','desc','qty','price','total','currency','hs'],packing:['ref','consignee','desc','qty','weight'],bl:['ref','consignee','shipper','weight','port'],permit:['ref','consignee','hs','valid']}};
+const RULES=[['Quantity','qty','num',0,'high'],['Total value','total','num',0,'high'],['Gross weight','weight','num',0.02,'high'],['HS code','hs','text',0,'high'],['Currency','currency','text',0,'med'],['Consignee name','consignee','name',0,'med'],['Shipper name','shipper','name',0,'med'],['Goods description','desc','desc',0,'med'],['Port of discharge','port','name',0,'low']];
+const SA={cons:'Bacolod Fresh Trade Inc.',q:'1,150',gw:'12,400',bgw:'12,900',hs:'2101.11',v:'2027-02-12'},SB={cons:'Bacolod Fresh Trading Inc.',q:'1,200',gw:'12,400',bgw:'12,400',hs:'2101.12',v:'2027-06-30'};
+const mk=e=>{const S='Guangzhou Sweet Foods Co., Ltd.',C='Bacolod Fresh Trading Inc.',D='Instant coffee mix 3-in-1, 20g sachets';return[['commercial_invoice.txt',`COMMERCIAL INVOICE\nInvoice No: CI-2027-0412\nDate: 2027-02-10\nShipper: ${S}\nConsignee: ${C}\nDescription: ${D}\nHS Code: 2101.12\nQuantity: 1,200 cartons\nUnit Price: 45.00\nTotal Amount: 54,000.00\nCurrency: USD\nPort of Discharge: Bacolod`],['packing_list.txt',`PACKING LIST\nPacking List No: PL-0412\nDate: 2027-02-10\nShipper: ${S}\nConsignee: ${e.cons}\nDescription: ${D}\nTotal Packages: ${e.q} cartons\nGross Weight: ${e.gw} kg`],['bill_of_lading.txt',`BILL OF LADING\nB/L No: COSU6123450\nShipper: ${S}\nConsignee: ${C}\nNotify Party: ${C}\nVessel: MV Pacific Dawn\nPort of Loading: Guangzhou\nPort of Discharge: Bacolod\nDescription: Instant coffee mix 3-in-1\nGross Weight: ${e.bgw} kg\nDate: 2027-02-14`],['import_permit.txt',`IMPORT PERMIT\nPermit No: FDA-IMP-2027-00981\nIssuing Agency: Food and Drug Administration\nConsignee: ${C}\nCommodity: Instant coffee mix\nHS Code: ${e.hs}\nValid Until: ${e.v}`]].map(([name,text])=>({name,text}))};
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const ld=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+let cfg=ld('ic_cfg',JSON.parse(JSON.stringify(DEF))),hist=ld('ic_hist',[]);
+cfg.cf=cfg.cf||[];cfg.ct=cfg.ct||[];
+function reg(){cfg.cf.forEach(c=>{FN[c.id]=c.label;F[c.id]=c.labels});cfg.ct.forEach(c=>{TYPES[c.id]={n:c.label,k:c.kw};if(cfg.docs[c.id]===undefined)cfg.docs[c.id]=1;cfg.fields[c.id]=cfg.fields[c.id]||[]})}
+reg();
+let S={route:'dash',step:1,docs:[],tname:'',res:null,open:null,fl:'all',q:''};
+
+function classify(t){const l=t.toLowerCase();let b='unknown',s=0;for(const k in TYPES){const n=TYPES[k].k.filter(w=>l.includes(w)).length;if(n>s){s=n;b=k}}return{type:b,conf:Math.min(100,s*30)}}
+function extract(t){const o=extractOld(t);const r=t.match(/^\s*(\d{4}\.\d{2})\s+([\d,]+)\s+([A-Za-z]+)\s+(?:[A-Z]{3}\s*)?([\d,]+\.\d+)\s+(?:[A-Z]{3}\s*)?([\d,]+\.\d+)\s*$/m);if(r){o.hs=o.hs||r[1];o.qty=o.qty||r[2]+' '+r[3];o.price=o.price||r[4];if(!o.desc){const L=t.slice(0,r.index).split('\n'),i=L.map(x=>/^\s*description\b/i.test(x)).lastIndexOf(true);if(i>=0)o.desc=L.slice(i+1).map(x=>x.trim()).filter(Boolean).join(' ')}}return o}
+function extractOld(t){const o={};for(const f in F)for(const lb of F[f]){const m=t.match(new RegExp('^\\s*'+lb.replace(/[.*+?^${}()|[\]\\\/]/g,'\\$&')+'(?:\\s*[:\\-]\\s*'+(['description','date'].includes(lb)?'':'|\\s+')+')(\\S.*)$','im'));if(m){o[f]=m[1].trim();break}}return o}
+const num=s=>{const m=String(s).replace(/,/g,'').match(/-?\d+(\.\d+)?/);return m?parseFloat(m[0]):NaN};
+const norm=s=>s.toLowerCase().replace(/\b(incorporated|inc|corporation|corp|company|co|ltd|limited|llc)\b/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+const toks=s=>new Set(norm(s).split(' ').filter(w=>w.length>2));
+const jac=(a,b)=>{const A=toks(a),B=toks(b);return[...A].filter(x=>B.has(x)).length/(new Set([...A,...B]).size||1)};
+
+function analyze(ds){
+ const items=ds.map(d=>{const c=classify(d.text);return{name:d.name,type:c.type,conf:c.conf,f:extract(d.text)}});
+ const by={};items.forEach(i=>{if(i.type!=='unknown'&&!by[i.type])by[i.type]=i});
+ const X=[],add=(sev,cat,title,detail)=>X.push({sev,cat,title,detail});
+ items.filter(i=>i.type==='unknown').forEach(i=>add('med','Unclassified','Could not identify document type: '+i.name,'Add a clearer title or check the text.'));
+ for(const t in cfg.docs)if(cfg.docs[t]&&!by[t])add('high','Missing document',TYPES[t].n+' not provided','Required by the active checklist.');
+ for(const t in by)(cfg.fields[t]||[]).forEach(f=>{if(!by[t].f[f])add('med','Missing field',TYPES[t].n+': '+FN[f]+' not found','Required by the checklist; verify the source document.')});
+ RULES.forEach(([lb,f,ty,tol,sev])=>{const v=Object.keys(by).filter(t=>by[t].f[f]).map(t=>({t,raw:by[t].f[f]}));if(v.length<2)return;let bad=false;const a=v[0];
+  for(const x of v.slice(1)){if(ty==='num'){const p=num(a.raw),q=num(x.raw);if(!isNaN(p)&&!isNaN(q)&&Math.abs(p-q)/Math.max(p,q)>tol)bad=true}else if(ty==='name'){if(norm(a.raw)!==norm(x.raw))bad=true}else if(ty==='desc'){if(jac(a.raw,x.raw)<.5)bad=true}else if(a.raw.toLowerCase().trim()!==x.raw.toLowerCase().trim())bad=true}
+  if(bad)add(sev,'Inconsistency',lb+' differs across documents',v.map(x=>TYPES[x.t].n+': '+x.raw).join('  |  '))});
+ const iv=by.invoice;if(iv){const q=num(iv.f.qty),p=num(iv.f.price),t=num(iv.f.subtotal||iv.f.total),g=num(iv.f.total),fr=num(iv.f.freight)||0,ins=num(iv.f.insurance)||0;if(!isNaN(q+p+t)&&Math.abs(q*p-t)>.01)add('high','Arithmetic','Goods value does not equal quantity × unit price','Computed '+(q*p).toLocaleString()+' vs declared '+t.toLocaleString());if(iv.f.subtotal&&!isNaN(g)&&Math.abs(t+fr+ins-g)>.01)add('high','Arithmetic','Invoice total does not equal subtotal + freight + insurance','Computed '+(t+fr+ins).toLocaleString()+' vs declared '+g.toLocaleString());if(/^(fob|exw|fca)/i.test(iv.f.inco||'')&&(fr||ins))add('low','Terms','Incoterm '+iv.f.inco+' but freight/insurance are listed on the invoice','FOB, EXW and FCA terms normally exclude freight and insurance; confirm who pays them.')}
+ if(by.permit?.f.valid){const ex=new Date(by.permit.f.valid),ref=by.bl?.f.date||iv?.f.date;if(ref&&!isNaN(ex)&&new Date(ref)>ex)add('high','Validity','Import permit expired before shipment date','Valid until '+by.permit.f.valid+'; shipment/invoice date '+ref)}
+ const data={};Object.keys(by).forEach(t=>data[t]=by[t].f);
+ const h=X.filter(x=>x.sev==='high').length,m=X.filter(x=>x.sev==='med').length,l=X.filter(x=>x.sev==='low').length;
+ return{items,findings:X,data,score:Math.max(0,100-15*h-7*m-2*l),h,m,l}}
+const status=r=>r.h?['high','Action needed']:r.m?['med','Review items']:['ok','Ready for broker review'];
+
+function report(r,saved){
+ const st=status(r),fs=r.findings.filter(f=>S.fl==='all'||f.sev===S.fl),ts=Object.keys(r.data);
+ return `<div class="card"><div class="row sp"><h2 style="margin:0">Preliminary validation report</h2><span class="badge ${st[0]}">${st[1]}</span></div>
+ <div class="grid" style="margin:14px 0 0"><div class="kpi"><b>${r.score}</b><span>Consistency score</span></div><div class="kpi"><b style="color:var(--hi)">${r.h}</b><span>High priority</span></div><div class="kpi"><b style="color:var(--me)">${r.m}</b><span>Needs review</span></div><div class="kpi"><b>${r.l}</b><span>Minor</span></div></div></div>
+ <div class="card"><div class="row sp"><h2 style="margin:0">Findings (${fs.length})</h2><div class="row">${[['all','All'],['high','High'],['med','Review'],['low','Minor']].map(([k,l])=>`<button class="chip ${S.fl===k?'on':''}" data-a="fl" data-v="${k}">${l}</button>`).join('')}</div></div>
+ ${fs.length?fs.map(f=>`<div class="f ${f.sev}"><b>${esc(f.title)}</b> <span class="badge ${f.sev}">${f.cat}</span><small>${esc(f.detail)}</small></div>`).join(''):'<div class="empty">Nothing to show for this filter.</div>'}</div>
+ <div class="card sc"><h2>Extracted key fields</h2><table><tr><th>Field</th>${ts.map(t=>`<th>${TYPES[t].n}</th>`).join('')}</tr>${Object.keys(FN).map(f=>`<tr><td>${FN[f]}</td>${ts.map(t=>`<td>${esc(r.data[t][f]||'—')}</td>`).join('')}</tr>`).join('')}</table></div>
+ <div class="row">${saved?'':'<button class="b p" data-a="save">Save transaction</button>'}<button class="b" data-a="copy">Copy report as text</button></div>
+ <div class="dis">Preliminary check only. It does not approve import transactions, issue permits, determine customs duties, or replace licensed customs brokers and government authorities.</div>`}
+const rtxt=(r,n)=>'PRELIMINARY VALIDATION REPORT – '+(n||'Untitled')+'\nScore '+r.score+' | High '+r.h+' | Review '+r.m+' | Minor '+r.l+'\n\n'+r.findings.map(f=>'['+f.sev.toUpperCase()+'] '+f.title+' – '+f.detail).join('\n')+'\n\nPreliminary check only; not an approval or customs determination.';
+
+const NAV=[['dash','▦','Dashboard'],['new','＋','New check'],['tx','☰','Transactions'],['cfg','✓','Checklists']],PT={dash:'Dashboard',new:'New validation',tx:'Transactions',cfg:'Compliance checklists'};
+function render(){
+ $('nav').innerHTML=NAV.map(([k,i,l])=>`<a class="${S.route===k?'on':''}" data-a="go" data-v="${k}"><span>${i}</span>${l}</a>`).join('');
+ $('pt').textContent=S.open?'Transaction detail':PT[S.route];
+ $('view').innerHTML=({dash:vDash,new:vNew,tx:vTx,cfg:vCfg})[S.route]();window.scrollTo(0,0);bind()}
+function vDash(){
+ if(!hist.length)return`<div class="card empty"><h2>Welcome to ImportCheck</h2><p>Check your import documents for mismatches and missing items before they reach your customs broker.</p><div class="row" style="justify-content:center"><button class="b p" data-a="go" data-v="new">Start a new check</button><button class="b" data-a="demo">Load demo data</button></div></div>`;
+ const avg=Math.round(hist.reduce((a,h)=>a+h.r.score,0)/hist.length),iss=hist.reduce((a,h)=>a+h.r.h,0),dc=hist.reduce((a,h)=>a+h.r.items.length,0),cnt={};
+ hist.forEach(h=>h.r.findings.forEach(f=>cnt[f.title]=(cnt[f.title]||0)+1));const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,5),mx=top[0]?.[1]||1;
+ return`<div class="grid"><div class="kpi"><b>${hist.length}</b><span>Transactions checked</span></div><div class="kpi"><b>${avg}</b><span>Average consistency score</span></div><div class="kpi"><b>${iss}</b><span>High-priority issues found</span></div><div class="kpi"><b>${dc}</b><span>Documents processed</span></div></div>
+ <div class="row" style="align-items:stretch"><div class="card" style="flex:2;min-width:300px"><div class="row sp"><h2>Recent transactions</h2><button class="b" data-a="go" data-v="tx">View all</button></div><table>${hist.slice(0,5).map(h=>`<tr data-a="open" data-v="${h.id}"><td><b>${esc(h.name)}</b><div class="sub">${h.ts}</div></td><td>${h.r.score}</td><td><span class="badge ${status(h.r)[0]}">${status(h.r)[1]}</span></td></tr>`).join('')}</table></div>
+ <div class="card" style="flex:1;min-width:260px"><h2>Most common issues</h2>${top.length?top.map(([t,c])=>`<div style="margin-bottom:10px;font-size:13px">${esc(t)} <b>×${c}</b><div class="bar"><i style="width:${c/mx*100}%"></i></div></div>`).join(''):'<div class="sub">No issues recorded.</div>'}</div></div>
+ <button class="b p" data-a="go" data-v="new">＋ New check</button>`}
+function vNew(){
+ const stp=['Upload documents','Validation report'];
+ let o=`<div class="steps">${stp.map((s,i)=>{const n=i?3:1;return`<div class="st ${S.step===n||(i&&S.step===2)?'on':S.step>n?'done':''}">${S.step>n?'✓':i+1}. ${s}</div>`}).join('')}</div>`;
+ if(S.step===1){
+  o+=`<div class="card"><div class="dz" id="dz" data-a="pick"><b>Drop files here or click to browse</b><div class="sub">Digital PDFs (text-based) or .txt files. A multi-page PDF is split into one document per page. Scanned images need the OCR engine in the full build.</div></div><input type="file" id="file" accept=".txt,.csv,.md,.pdf" multiple hidden>
+  <div class="row" style="margin-top:10px"><span class="sub">No files handy?</span><button class="b" data-a="sample" data-v="A">Demo: shipment with errors</button><button class="b" data-a="sample" data-v="B">Demo: clean shipment</button><button class="b" data-a="addblank">Paste text</button></div></div>
+  ${S.docs.map((d,i)=>{const c=classify(d.text);return`<div class="card"><div class="row sp"><div class="row"><input type="text" value="${esc(d.name)}" data-n="${i}" style="width:230px"><span class="badge ${c.type==='unknown'?'med':'ok'}">${c.type==='unknown'?'Type not detected':TYPES[c.type].n}</span></div><button class="b" data-a="rm" data-v="${i}">Remove</button></div><details><summary>View / edit text</summary><textarea data-t="${i}" placeholder="Paste document text">${esc(d.text)}</textarea></details></div>`}).join('')}
+  <div class="row" style="margin-bottom:14px"><button class="b p" data-a="extract" ${S.docs.length?'':'disabled'}>Validate documents →</button></div>`}
+ if(S.step===2){const r=S.res;
+  o+=r.items.map(i=>{const req=i.type==='unknown'?[]:cfg.fields[i.type]||[];const keys=[...new Set([...Object.keys(i.f),...req])];return`<div class="card"><div class="row sp"><h2>${esc(i.name)}</h2><span class="badge ${i.type==='unknown'?'med':'ok'}">${i.type==='unknown'?'Unknown type':TYPES[i.type].n+' · '+i.conf+'% match'}</span></div><div class="fl">${keys.map(k=>`<div class="${i.f[k]?'':'x'}"><small>${FN[k]}</small>${i.f[k]?esc(i.f[k]):'<span style="color:var(--hi)">Missing</span>'}</div>`).join('')||'<span class="sub">No fields extracted</span>'}</div></div>`}).join('')+
+  `<div class="row"><button class="b p" data-a="step" data-v="3">← Back to report</button></div>`}
+ if(S.step===3)o+=report(S.res,false)+`<div style="margin-top:10px"><button class="b" data-a="step" data-v="1">← Edit documents</button></div>`;
+ return o}
+function rows(){const q=S.q.toLowerCase();return hist.filter(h=>h.name.toLowerCase().includes(q)).map(h=>`<tr data-a="open" data-v="${h.id}"><td><b>${esc(h.name)}</b></td><td>${h.ts}</td><td>${h.r.items.length}</td><td>${h.r.score}</td><td>${h.r.h} high · ${h.r.m} review</td><td><span class="badge ${status(h.r)[0]}">${status(h.r)[1]}</span></td></tr>`).join('')||'<tr><td colspan="6" class="empty">No transactions found.</td></tr>'}
+function vTx(){
+ if(S.open){const h=hist.find(x=>x.id===S.open);return`<div class="row sp" style="margin-bottom:12px"><div><h2 style="margin:0">${esc(h.name)}</h2><span class="sub">Saved ${h.ts} · ${h.r.items.map(i=>i.type==='unknown'?'?':TYPES[i.type].n).join(', ')}</span></div><div class="row"><button class="b" data-a="back">← All transactions</button><button class="b" data-a="del" data-v="${h.id}">Delete</button></div></div>`+report(h.r,true)}
+ return`<div class="card"><div class="row sp" style="margin-bottom:10px"><input type="text" id="srch" placeholder="Search transactions…" value="${esc(S.q)}" style="max-width:300px"><button class="b p" data-a="go" data-v="new">＋ New check</button></div><div class="sc"><table><tr><th>Transaction</th><th>Saved</th><th>Docs</th><th>Score</th><th>Issues</th><th>Status</th></tr><tbody id="txb">${rows()}</tbody></table></div></div>`}
+function cfgAdd(){const o=Object.keys(TYPES).map(t=>`<option value="${t}">${esc(TYPES[t].n)}</option>`).join('');return`<div class="card"><h2>Add custom requirement</h2><div class="sub" style="margin-bottom:10px">Add a field your documents must contain, or a whole document type. Write names as they appear in your documents, as <b>Label: value</b> lines.</div><div class="row" style="margin-bottom:12px"><input type="text" id="cf-label" placeholder="Field name, e.g. Certificate No" style="flex:1;min-width:180px"><input type="text" id="cf-alt" placeholder="Other wording (optional, comma-separated)" style="flex:1;min-width:200px"><select id="cf-doc" class="b">${o}</select><button class="b p" data-a="addfield">Add field</button></div><div class="row"><input type="text" id="cd-name" placeholder="Document name, e.g. Certificate of Origin" style="flex:1;min-width:180px"><input type="text" id="cd-kw" placeholder="Words that identify it (comma-separated)" style="flex:1;min-width:200px"><button class="b p" data-a="adddoc">Add document</button></div>${cfg.cf.length?`<div class="sub" style="margin-top:12px">Custom fields (tick them per document below):</div><div class="row" style="margin-top:6px">${cfg.cf.map(c=>`<span class="badge">${esc(c.label)} <a data-a="rmcf" data-v="${c.id}" style="cursor:pointer">✕</a></span>`).join('')}</div>`:''}</div>`}
+function vCfg(){return cfgAdd()+`<div class="card"><div class="row sp"><div><h2 style="margin:0">Required documents and fields</h2><div class="sub">Changes apply to your next validation. Cross-document consistency checks always run.</div></div><button class="b" data-a="reset">Reset to default</button></div></div>`+Object.keys(TYPES).map(t=>`<div class="card"><label class="ck"><input type="checkbox" data-d="${t}" ${cfg.docs[t]?'checked':''}><b>${TYPES[t].n} required</b></label><div style="margin:6px 0 0 24px">${Object.keys(FN).map(f=>`<label class="ck"><input type="checkbox" data-f="${t}|${f}" ${(cfg.fields[t]||[]).includes(f)?'checked':''}>${FN[f]}</label>`).join('')}</div></div>`).join('')}
+
+const A={
+ addfield:()=>{const l=$('cf-label').value.trim();if(!l)return;const id='c_'+l.toLowerCase().replace(/[^a-z0-9]+/g,'_');if(!FN[id]){cfg.cf.push({id,label:l,labels:[l.toLowerCase(),...$('cf-alt').value.split(',').map(s=>s.trim().toLowerCase()).filter(Boolean)]});reg()}const d=$('cf-doc').value;cfg.fields[d]=cfg.fields[d]||[];if(!cfg.fields[d].includes(id))cfg.fields[d].push(id);sv('ic_cfg',cfg);render()},
+ adddoc:()=>{const n=$('cd-name').value.trim();if(!n)return;const id='d_'+n.toLowerCase().replace(/[^a-z0-9]+/g,'_');if(!TYPES[id]){const kw=$('cd-kw').value.split(',').map(s=>s.trim().toLowerCase()).filter(Boolean);cfg.ct.push({id,label:n,kw:kw.length?kw:[n.toLowerCase()]});reg()}cfg.docs[id]=1;sv('ic_cfg',cfg);render()},
+ rmcf:v=>{cfg.cf=cfg.cf.filter(c=>c.id!==v);delete FN[v];delete F[v];for(const t in cfg.fields)cfg.fields[t]=cfg.fields[t].filter(x=>x!==v);sv('ic_cfg',cfg);render()},
+ go:v=>{S.route=v;S.open=null;S.q='';if(v==='new')S.step=S.res&&S.step?S.step:1;render()},
+ fl:v=>{S.fl=v;render()},
+ pick:()=>$('file').click(),
+ sample:v=>{S.docs=mk(v==='A'?SA:SB);S.tname=v==='A'?'Coffee mix – CI-2027-0412 (with errors)':'Coffee mix – CI-2027-0412 (clean)';S.res=null;render()},
+ addblank:()=>{S.docs.push({name:'Document '+(S.docs.length+1),text:''});render()},
+ rm:v=>{S.docs.splice(v,1);render()},
+ extract:()=>{S.res=analyze(S.docs);const iv=S.res.data.invoice||{};S.tname=(iv.desc?iv.desc.split(',')[0]:'Shipment')+(iv.ref?' – '+iv.ref:'');S.fl='all';S.step=3;render()},
+ step:v=>{S.step=+v;render()},
+ save:()=>{hist.unshift({id:Date.now(),name:S.tname||'Untitled transaction',ts:new Date().toLocaleDateString(),r:S.res});sv('ic_hist',hist);S.res=null;S.docs=[];S.tname='';S.step=1;S.route='tx';S.open=hist[0].id;render()},
+ copy:()=>{const h=S.open&&hist.find(x=>x.id===S.open);const t=h?rtxt(h.r,h.name):rtxt(S.res,S.tname);const b=document.querySelector('[data-a=copy]');navigator.clipboard.writeText(t).then(()=>b.textContent='Copied ✓',()=>b.textContent='Copy unavailable')},
+ open:v=>{S.route='tx';S.open=+v;S.fl='all';render()},
+ back:()=>{S.open=null;render()},
+ del:v=>{hist=hist.filter(h=>h.id!=v);sv('ic_hist',hist);S.open=null;render()},
+ reset:()=>{const cf=cfg.cf,ct=cfg.ct;cfg=JSON.parse(JSON.stringify(DEF));cfg.cf=cf;cfg.ct=ct;reg();sv('ic_cfg',cfg);render()},
+ demo:()=>{const old=cfg;[['Coffee mix – CI-2027-0412',SA,'2027-02-14'],['Instant noodles – CI-2027-0388',SB,'2027-01-28'],['Sweet biscuits – CI-2027-0301',SA,'2027-01-09']].forEach(([n,e,d],i)=>hist.push({id:Date.now()+i,name:n,ts:d,r:analyze(mk(i===1?SB:e))}));sv('ic_hist',hist);render()}};
+function bind(){
+ const dz=$('dz');if(dz){['dragover','dragenter'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add('ov')}));dz.addEventListener('dragleave',()=>dz.classList.remove('ov'));dz.addEventListener('drop',e=>{e.preventDefault();addFiles(e.dataTransfer.files)})}
+ const fi=$('file');if(fi)fi.onchange=e=>addFiles(e.target.files)}
+async function pdfPages(f){const L=window.pdfjsLib;if(!L)throw 0;L.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';const p=await L.getDocument({data:await f.arrayBuffer()}).promise,pg=[];for(let i=1;i<=p.numPages;i++){const c=await(await p.getPage(i)).getTextContent(),r={};c.items.forEach(t=>{const y=Math.round(t.transform[5]/3);(r[y]=r[y]||[]).push(t)});pg.push(Object.keys(r).sort((a,b)=>b-a).map(y=>r[y].sort((a,b)=>a.transform[4]-b.transform[4]).map(t=>t.str).join(' ').replace(/\s+/g,' ').trim()).join('\n'))}return pg}
+async function addFiles(fs){for(const f of fs){if(/\.pdf$/i.test(f.name)){try{const pg=await pdfPages(f);pg.forEach((t,i)=>S.docs.push({name:f.name.replace(/\.pdf$/i,'')+(pg.length>1?' – page '+(i+1):'')+'.pdf',text:t.trim().length<20?'# No readable text found (likely a scan). OCR is not available in this demo; paste the text here.':t}))}catch(e){S.docs.push({name:f.name,text:'# Could not read this PDF in the demo. Paste its text here.'})}}else S.docs.push({name:f.name,text:await f.text()})}S.res=null;render()}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(el&&A[el.dataset.a])A[el.dataset.a](el.dataset.v)});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.n!==undefined)S.docs[t.dataset.n].name=t.value;if(t.dataset.t!==undefined)S.docs[t.dataset.t].text=t.value;if(t.id==='tname')S.tname=t.value;if(t.id==='srch'){S.q=t.value;$('txb').innerHTML=rows()}});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.d){cfg.docs[t.dataset.d]=t.checked?1:0;sv('ic_cfg',cfg)}if(t.dataset.f){const[a,f]=t.dataset.f.split('|'),s=new Set(cfg.fields[a]||[]);t.checked?s.add(f):s.delete(f);cfg.fields[a]=[...s];sv('ic_cfg',cfg)}});
+render();
+</script>
+</body>
+</html>
